@@ -27,14 +27,3 @@ RUN apt-get update && apt-get install -y \
 # 安装 code-server
 RUN curl -fsSL https://code-server.dev/install.sh | sh
 
-# 安装 VSCode 常用插件
-RUN code-server --install-extension cnbcool.cnb-welcome \
-    && code-server --install-extension redhat.vscode-yaml \
-    && code-server --install-extension dbaeumer.vscode-eslint \
-    && code-server --install-extension waderyan.gitblame \
-    && code-server --install-extension mhutchie.git-graph \
-    && code-server --install-extension donjayamanne.githistory \
-    && code-server --install-extension ms-python.python \
-    && code-server --install-extension ms-python.vscode-pylance \
-    && code-server --install-extension ms-toolsai.jupyter \
-    && code-server --install-extension ms-azuretools.vscode-docker

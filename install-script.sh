@@ -8,44 +8,43 @@ ELEMENT=$1
 arch=$(uname -m)
 case $arch in
     aarch64)
-        arch="arm64"
-        echo "Your system is running on an ARM 64-bit architecture (aarch64)."
-        ;;
+        arch="arm64";;
     x86_64)
-        arch="x64"
-        echo "Your system is running on an x86 64-bit architecture (x86_64)."
-        ;;
+        arch="x64";;
     *)
-        echo "Your system is running on an unknown architecture: $arch"
-        exit 1
-        ;;
+        echo "Unknown architecture: $arch" >&2
+        exit 1;;
 esac
 
 
+
 # 强制校验必要参数
-if [ -z "$ELEMENT" ] || [ -z "$ELEMENT" ]; then
-    echo "./install-script.sh 1.95.3:f1a4fb101478ce6ec82fe9627c43efbf9e9"
+if [ -z "$ELEMENT" ]; then
+    echo "Usage: ./install-script.sh <tag:sha>" >&2
     exit 1
 fi
 
+
 version=${ELEMENT#*:}
-echo "arch is $arch"
-echo "param is $ELEMENT"
-echo "version is ${version}"
+INSTALL_DIR="${VSCODE_SERVER_DIR:-$HOME/.vscode-server}"
+echo "arch: $arch"
+echo "param: $ELEMENT"
+echo "version: ${version}"
+echo "install dir: $INSTALL_DIR"
 
 # 下载服务器的 tar.gz 文件
-mkdir -p "/root/.vscode-server/cli/servers/Stable-$version/"
-cd "/root/.vscode-server/cli/servers/Stable-$version/"
-wget -O vscode-server-linux-${arch}.tar.gz https://update.code.visualstudio.com/commit:${version}/server-linux-${arch}/stable
+mkdir -p "$INSTALL_DIR/cli/servers/Stable-$version/"
+cd "$INSTALL_DIR/cli/servers/Stable-$version/"
+wget -nv -O vscode-server-linux-${arch}.tar.gz https://update.code.visualstudio.com/commit:${version}/server-linux-${arch}/stable
 tar -xzf vscode-server-linux-${arch}.tar.gz
 mv ./vscode-server-linux-${arch} ./server
 chmod +x ./server
-rm vscode-server-linux-${arch}.tar.gz
+rm -f vscode-server-linux-${arch}.tar.gz
 
 # 下载CLI 的 tar.gz 文件
-cd /root/.vscode-server/
-wget -O vscode-cli-${version}.tar.gz https://update.code.visualstudio.com/commit:${version}/cli-alpine-${arch}/stable
-tar zxvf vscode-cli-${version}.tar.gz
+cd "$INSTALL_DIR/"
+wget -nv -O vscode-cli-${version}.tar.gz https://update.code.visualstudio.com/commit:${version}/cli-alpine-${arch}/stable
+tar -xzf vscode-cli-${version}.tar.gz
 mv ./code ./code-${version}
 chmod +x ./code-${version}
-rm /root/.vscode-server/vscode-cli-${version}.tar.gz
+rm -f "$INSTALL_DIR/vscode-cli-${version}.tar.gz"

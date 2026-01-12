@@ -1,11 +1,22 @@
 #!/bin/bash
 
-# GitHub API 端点：获取发布版本（按发布时间排序）
-REPO="microsoft/vscode"
-API_URL="https://api.github.com/repos/${REPO}/releases"
 
-# 获取的标签数量（最新3个）
-PER_PAGE=3
+# 可通过环境变量或参数指定
+REPO="${REPO:-microsoft/vscode}"
+API_URL="https://api.github.com/repos/${REPO}/releases"
+PER_PAGE="${PER_PAGE:-3}"
+
+# 依赖检查，找不到直接报错，建议在 Dockerfile 预装依赖
+missing=""
+for dep in jq curl wget; do
+    if ! command -v "$dep" &> /dev/null; then
+        echo "[ERROR] 依赖未安装: $dep，请在 Dockerfile 中先安装。" >&2
+        missing=1
+    fi
+done
+if [ -n "$missing" ]; then
+    exit 1
+fi
 
 # 从 GitHub API 获取发布版本的函数
 fetch_tags() {
@@ -83,20 +94,6 @@ parse_tags() {
 
 # 主执行函数
 main() {
-    # 检查 jq 是否已安装
-    if ! command -v jq &> /dev/null; then
-        echo "错误：需要安装 jq 但未找到。"
-        echo "安装方式: sudo apt-get install jq (Debian/Ubuntu)"
-        echo "或: brew install jq (macOS)"
-        exit 1
-    fi
-
-    # 检查 curl 是否已安装
-    if ! command -v curl &> /dev/null; then
-        echo "错误：需要安装 curl 但未找到。"
-        exit 1
-    fi
-
     # 获取并解析标签
     tags_json=$(fetch_tags)
     parse_tags "$tags_json"
