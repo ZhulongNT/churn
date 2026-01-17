@@ -5,6 +5,8 @@ $:
     - vscode
     docker:
       image: docker.cnb.cool/acidbunny/churnprediction:dev_env
+      volumes:
+          - main:/data/codewiki/${CNB_REPO_SLUG}:copy-on-write
     imports:
         # 引用密钥仓库中的特定文件
         - https://cnb.cool/acidbunny/secrets/-/blob/main/kaggle.yml
@@ -17,7 +19,7 @@ $:
         - docker
       docker:
         volumes:
-          - /data/codewiki/${CNB_REPO_SLUG}:data
+          - main:/data/codewiki/${CNB_REPO_SLUG}:copy-on-write
       stages:
         - name: prepare dataset
           image: docker.cnb.cool/acidbunny/churnprediction:dev_env
