@@ -20,9 +20,11 @@ $:
           - /data/codewiki/${CNB_REPO_SLUG}:data
       stages:
         - name: prepare dataset
+          image: docker.cnb.cool/acidbunny/churnprediction:dev_env
           script: |
             bash /workspace/scripts/00-init-dataset.sh
         - name: extract scripts and build pdf
+          image: docker.cnb.cool/acidbunny/churnprediction:dev_env
           script: |
             # 创建输出目录
             mkdir -p ./scripts
