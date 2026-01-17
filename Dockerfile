@@ -21,6 +21,7 @@ RUN apt-get update && apt-get install -y \
     net-tools \
     iputils-ping \
     procps \
+    fonts-wqy-microhei \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
 
@@ -31,3 +32,8 @@ COPY download.sh install-script.sh /tmp/
 
 RUN chmod +x /tmp/download.sh /tmp/install-script.sh \
     && /tmp/download.sh
+
+# 安装 Python 数据科学和机器学习相关库
+COPY requirements.txt /tmp/
+RUN pip install --no-cache-dir --upgrade pip  \
+    && pip install --no-cache-dir -r /tmp/requirements.txt
