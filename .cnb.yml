@@ -3,6 +3,8 @@ $:
   - services:
     - docker
     - vscode
+    docker:
+      image: docker.cnb.cool/acidbunny/churnprediction:dev_env
     imports:
         # 引用密钥仓库中的特定文件
         - https://cnb.cool/acidbunny/secrets/-/blob/main/kaggle.yml
