@@ -43,6 +43,14 @@ $:
           settings:
             include:
               - docs/*.pdf
+      endStages:
+        - name: git release
+          type: git:release
+        - name: release 上传附件
+          image: cnbcool/attachments:latest
+          settings:
+            attachments:
+              - "docs/*.pdf"
         - name: generate codewiki
           timeout: 10h
           image: cnbcool/codewiki:latest
