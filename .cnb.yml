@@ -32,9 +32,9 @@ $:
               # 获取不带扩展名的文件名
               filename=$(basename "$notebook" .ipynb)
               # 转换为 Python 文件
-              jupyter nbconvert --to python "$notebook" --output-dir ./scripts
+              /usr/local/bin/jupyter nbconvert --to python "$notebook" --output-dir ./scripts
               # 转换为 PDF 文件
-              jupyter nbconvert --to webpdf "$notebook" --output-dir ./docs --execute
+              /usr/local/bin/jupyter nbconvert --to webpdf "$notebook" --output-dir ./docs --execute
             done
         - name: build knowledge base
           image: cnbcool/knowledge-base
