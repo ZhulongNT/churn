@@ -21,19 +21,24 @@ RUN apt-get update && apt-get install -y \
     net-tools \
     iputils-ping \
     procps \
-    fonts-wqy-microhei \
+    jq \
+    chromium \
+    texlive-xetex texlive-lang-chinese texlive-fonts-recommended \
+    fonts-wqy-zenhei fonts-wqy-microhei \
     && rm -rf /var/lib/apt/lists/* \
     && apt-get clean
 
 # 安装 code-server
 RUN curl -fsSL https://code-server.dev/install.sh | sh
 
-COPY download.sh install-script.sh /tmp/
+COPY download.sh install-script.sh .
 
-RUN chmod +x /tmp/download.sh /tmp/install-script.sh \
-    && /tmp/download.sh
+RUN chmod +x ./download.sh ./install-script.sh \
+    && ./download.sh
 
 # 安装 Python 数据科学和机器学习相关库
 COPY requirements.txt /tmp/
 RUN pip install --no-cache-dir --upgrade pip  \
     && pip install --no-cache-dir -r /tmp/requirements.txt
+
+RUN playwright install chromium

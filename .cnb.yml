@@ -8,6 +8,10 @@ $:
     imports:
         # 引用密钥仓库中的特定文件
         - https://cnb.cool/acidbunny/secrets/-/blob/main/kaggle.yml
+    env:
+      # 声明首次打开终端时自动执行的命令，支持多行文本
+      CNB_WELCOME_CMD: |
+        bash /workspace/scripts/00-init-dataset.sh
   tag_push:
     - services:
         - docker
@@ -15,6 +19,28 @@ $:
         volumes:
           - /data/codewiki/${CNB_REPO_SLUG}:data
       stages:
+        - name: prepare dataset
+          script: |
+            bash /workspace/scripts/00-init-dataset.sh
+        - name: extract scripts and build pdf
+          script: |
+            # 创建输出目录
+            mkdir -p ./scripts
+            mkdir -p ./docs
+            # 遍历所有 notebook 文件并转换
+            for notebook in ./notebook/*.ipynb; do
+              # 获取不带扩展名的文件名
+              filename=$(basename "$notebook" .ipynb)
+              # 转换为 Python 文件
+              jupyter nbconvert --to python "$notebook" --output-dir ./scripts
+              # 转换为 PDF 文件
+              jupyter nbconvert --to webpdf "$notebook" --output-dir ./docs --execute
+            done
+        - name: build knowledge base
+          image: cnbcool/knowledge-base
+          settings:
+            include:
+              - docs/*.pdf
         - name: generate codewiki
           timeout: 10h
           image: cnbcool/codewiki:latest
